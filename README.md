@@ -1,5 +1,7 @@
 # Smart Resume Screener
 
+> Deployment guide: see [DEPLOYMENT.md](./DEPLOYMENT.md) for the Vercel + Render + PostgreSQL setup.
+
 An AI-powered resume screening application that helps recruiters analyze,
 match, score, and rank candidates against a job description.
 
@@ -73,7 +75,7 @@ The system:
 ### Persistence
 
 - Prisma ORM.
-- SQLite database.
+- PostgreSQL database.
 - Persisted job postings.
 - Screening runs.
 - Candidates.
@@ -140,7 +142,7 @@ The system:
               │                │                │
               ▼                ▼                ▼
        Job Description      Resume Files      Database
-         Processing         Processing        Prisma/SQLite
+         Processing         Processing        Prisma/PostgreSQL
               │                │
               ▼                ▼
                     ┌──────────────────────┐
@@ -222,7 +224,7 @@ Node.js
 npm
 Git
 
-A Google Gemini API key is required for live AI-powered screening.
+A Google Gemini API key is required for live AI-powered screening. Without one, the application uses deterministic fallback processing.
 
 ## 1. Clone the Repository
 git clone <repository-url>
@@ -251,10 +253,11 @@ Configure the environment variables:
 PORT=4000
 NODE_ENV=development
 
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/smart_resume_screener?schema=public"
+DIRECT_URL="postgresql://postgres:postgres@localhost:5432/smart_resume_screener?schema=public"
 
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.6-flash
+GEMINI_MODEL=gemini-2.5-flash
 
 MAX_UPLOAD_FILE_SIZE_MB=8
 MAX_RESUMES_PER_REQUEST=20
@@ -274,7 +277,7 @@ npx prisma generate
 ## 5. Apply Database Migrations
 npx prisma migrate dev
 
-This creates/updates the SQLite database according to the Prisma schema.
+This creates/updates the PostgreSQL database according to the Prisma schema.
 
 ## 6. Start the Backend
 npm run dev
@@ -418,7 +421,7 @@ The UI indicates when AI-powered processing is being used.
 
 Data Persistence
 
-The application uses Prisma with SQLite for local persistence.
+The application uses Prisma with PostgreSQL for persistence.
 
 The main persisted entities include:
 
@@ -433,7 +436,7 @@ Prisma migrations are stored under:
 
 backend/prisma/migrations/
 
-The local SQLite database is configured through:
+The PostgreSQL database is configured through:
 
 DATABASE_URL="file:./dev.db"
 API
@@ -585,7 +588,7 @@ Potential future improvements include:
 
 Authentication and recruiter accounts
 Role-based access control
-PostgreSQL production deployment
+Cloud database deployment
 Cloud file storage
 Advanced analytics
 Recruiter feedback loops
