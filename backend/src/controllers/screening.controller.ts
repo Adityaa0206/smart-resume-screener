@@ -6,6 +6,8 @@ import { extractJobDescription } from "../services/jdExtraction.service";
 import { matchRequirements } from "../services/semanticMatching.service";
 import { calculateScore } from "../services/scoring.service";
 import { rankCandidates } from "../utils/ranking";
+import { getUserId } from "../middleware/auth";
+import { config } from "../config";
 
 export async function screenCandidates(
   req: Request,
@@ -39,6 +41,28 @@ export async function screenCandidates(
       return;
     }
 
+    const userId = getUserId(req);
+    const dateKey = new Date().toISOString().slice(0, 10);
+    await prisma.screeningUsage.upsert({
+      where: { userId_dateKey: { userId, dateKey } },
+      update: {},
+      create: { userId, dateKey }
+    });
+    const reservation = await prisma.screeningUsage.updateMany({
+      where: {
+        userId,
+        dateKey,
+        screeningCount: { lt: config.maxScreeningsPerDay },
+        resumeCount: { lte: config.maxResumesPerDay - files.length }
+      },
+      data: { screeningCount: { increment: 1 }, resumeCount: { increment: files.length } }
+    });
+    if (reservation.count === 0) {
+      const usage = await prisma.screeningUsage.findUnique({ where: { userId_dateKey: { userId, dateKey } } });
+      res.status(429).json({ error: { message: `Daily limit reached. Your allowance is ${config.maxScreeningsPerDay} screenings and ${config.maxResumesPerDay} resumes per day. Used today: ${usage?.screeningCount ?? 0} screenings and ${usage?.resumeCount ?? 0} resumes.`, code: "DAILY_QUOTA_EXCEEDED" } });
+      return;
+    }
+
     // Parse the job description once for the entire screening run.
     const jdResult = await extractJobDescription(jobDescription);
 
@@ -54,6 +78,7 @@ export async function screenCandidates(
     // Create a screening run to group all candidates together.
     const screeningRun = await prisma.screeningRun.create({
       data: {
+        userId,
         jobPostingId: jobPosting.id,
         status: "RUNNING"
       }
