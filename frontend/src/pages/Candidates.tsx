@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Card } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Button } from "../components/ui/Button";
+import { apiFetch } from "../lib/api";
 
 interface Candidate {
   candidateId: string;
@@ -71,7 +72,7 @@ export function CandidatesPage() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:4000/api/candidates");
+      const response = await apiFetch("/api/candidates");
       const data = (await response.json()) as CandidatesResponse & {
         error?: { message?: string };
       };
