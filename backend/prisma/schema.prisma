@@ -36,6 +36,14 @@ model ScreeningUsage {
   @@index([dateKey])
 }
 
+model AppUsage {
+  id             String   @id @default(cuid())
+  dateKey        String   @unique
+  screeningCount Int      @default(0)
+  resumeCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+}
+
 model JobPosting {
   id          String   @id @default(cuid())
   title       String
