@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
+import { apiFetch } from "../lib/api";
 
 interface ResumeFile {
   id: string;
@@ -217,7 +218,7 @@ export function ScreenCandidatesPage() {
         formData.append("resumes", resume.file);
       }
 
-      const response = await fetch("http://localhost:4000/api/screen", {
+      const response = await apiFetch("/api/screen", {
         method: "POST",
         body: formData
       });
