@@ -54,7 +54,7 @@ interface ScreeningResponse {
   };
 }
 
-type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number } };
+type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number }; shared: { screeningsRemaining: number; resumesRemaining: number; screeningLimit: number; resumeLimit: number } };
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
