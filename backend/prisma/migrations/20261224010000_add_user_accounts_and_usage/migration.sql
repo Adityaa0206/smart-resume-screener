@@ -22,3 +22,13 @@ ALTER TABLE "ScreeningRun" ADD COLUMN "userId" TEXT;
 CREATE INDEX "ScreeningRun_userId_createdAt_idx" ON "ScreeningRun"("userId", "createdAt");
 ALTER TABLE "ScreeningUsage" ADD CONSTRAINT "ScreeningUsage_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "ScreeningRun" ADD CONSTRAINT "ScreeningRun_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE "AppUsage" (
+  "id" TEXT NOT NULL,
+  "dateKey" TEXT NOT NULL,
+  "screeningCount" INTEGER NOT NULL DEFAULT 0,
+  "resumeCount" INTEGER NOT NULL DEFAULT 0,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "AppUsage_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "AppUsage_dateKey_key" ON "AppUsage"("dateKey");
