@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
-import { apiFetch } from "../lib/api";
+import { apiFetch, clearAccessToken, saveAccessToken } from "../lib/api";
 
 type AuthState = "checking" | "authenticated" | "login" | "unavailable";
 
@@ -14,9 +14,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setError("");
     try {
       const response = await apiFetch("/api/auth/session");
-      if (response.ok) {
-        setState("authenticated");
-      } else if (response.status === 401) {
+      if (response.ok) setState("authenticated");
+      else if (response.status === 401) {
+        clearAccessToken();
         setState("login");
       } else {
         setState("unavailable");
@@ -42,10 +42,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password })
       });
-      const data = await response.json() as { error?: { message?: string } };
-      if (!response.ok) {
-        throw new Error(data.error?.message || "Unable to sign in.");
-      }
+      const data = await response.json() as { token?: string; error?: { message?: string } };
+      if (!response.ok || !data.token) throw new Error(data.error?.message || "Unable to sign in.");
+      saveAccessToken(data.token);
       setPassword("");
       setState("authenticated");
     } catch (err) {
@@ -75,15 +74,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block text-sm font-medium text-slate-700">
               Access password
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
+              <input type="password" autoComplete="current-password" value={password}
+                onChange={(event) => setPassword(event.target.value)} required
                 className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
-                placeholder="Enter access password"
-              />
+                placeholder="Enter access password" />
             </label>
             <button disabled={submitting} className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? "Signing in…" : "Open workspace"}
@@ -98,7 +92,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         )}
 
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <p className="mt-6 text-xs leading-5 text-slate-500">Demo environment. Do not upload real or confidential candidate information.</p>
+        <p className="mt-6 text-xs leading-5 text-slate-500">Portfolio demo only. Do not upload real or confidential candidate information.</p>
       </section>
     </main>
   );
