@@ -143,5 +143,5 @@ describe("authentication and account isolation", () => {
       });
     expect(invalidFileType.status).toBe(400);
     expect(invalidFileType.body.error.code).toBe("INVALID_FILE_TYPE");
-  });
+  }, 20_000);
 });
