@@ -14,7 +14,7 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-model JobPosting {
+model User {\n  id           String   @id @default(cuid())\n  name         String\n  email        String   @unique\n  passwordHash String\n  createdAt    DateTime @default(now())\n  screeningRuns ScreeningRun[]\n  screeningUsages ScreeningUsage[]\n}\n\nmodel ScreeningUsage {\n  id              String   @id @default(cuid())\n  userId          String\n  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n  dateKey         String\n  screeningCount  Int      @default(0)\n  resumeCount     Int      @default(0)\n  updatedAt       DateTime @updatedAt\n  @@unique([userId, dateKey])\n  @@index([dateKey])\n}\n\nmodel JobPosting {
   id          String   @id @default(cuid())
   title       String
   rawText     String // original pasted/uploaded job description
