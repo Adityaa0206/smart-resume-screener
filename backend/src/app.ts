@@ -11,6 +11,7 @@ import { config } from "./config";
 
 export function createApp(): Express {
   const app = express();
+  app.set("trust proxy", 1);
   const allowedOrigins = new Set([
     config.frontendUrl,
     "http://localhost:5173",
