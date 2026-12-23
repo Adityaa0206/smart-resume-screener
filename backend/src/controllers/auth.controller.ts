@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { config } from "../config";
-import { COOKIE_NAME, createSessionToken, isValidSession, sessionCookieOptions } from "../middleware/auth";
+import { createSessionToken, isValidSession } from "../middleware/auth";
 
 function matchesPassword(provided: string, expected: string): boolean {
   const left = Buffer.from(provided);
@@ -21,18 +21,15 @@ export function login(req: Request, res: Response): void {
     return;
   }
 
-  res.cookie(COOKIE_NAME, createSessionToken(), sessionCookieOptions());
-  res.status(200).json({ success: true });
+  res.status(200).json({ success: true, token: createSessionToken() });
 }
 
 export function session(req: Request, res: Response): void {
-  const token = req.headers.cookie
-    ?.split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${COOKIE_NAME}=`))
-    ?.slice(COOKIE_NAME.length + 1);
+  const token = req.headers.authorization?.startsWith("Bearer ")
+    ? req.headers.authorization.slice(7)
+    : null;
 
-  if (config.nodeEnv !== "production" || isValidSession(token ? decodeURIComponent(token) : null)) {
+  if (config.nodeEnv !== "production" || isValidSession(token)) {
     res.status(200).json({ authenticated: true });
     return;
   }
@@ -41,6 +38,5 @@ export function session(req: Request, res: Response): void {
 }
 
 export function logout(_req: Request, res: Response): void {
-  res.clearCookie(COOKIE_NAME, sessionCookieOptions());
   res.status(200).json({ success: true });
 }
