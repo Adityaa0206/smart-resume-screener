@@ -14,7 +14,29 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-model User {\n  id           String   @id @default(cuid())\n  name         String\n  email        String   @unique\n  passwordHash String\n  createdAt    DateTime @default(now())\n  screeningRuns ScreeningRun[]\n  screeningUsages ScreeningUsage[]\n}\n\nmodel ScreeningUsage {\n  id              String   @id @default(cuid())\n  userId          String\n  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n  dateKey         String\n  screeningCount  Int      @default(0)\n  resumeCount     Int      @default(0)\n  updatedAt       DateTime @updatedAt\n  @@unique([userId, dateKey])\n  @@index([dateKey])\n}\n\nmodel JobPosting {
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  passwordHash    String
+  createdAt       DateTime @default(now())
+  screeningRuns   ScreeningRun[]
+  screeningUsages ScreeningUsage[]
+}
+
+model ScreeningUsage {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey        String
+  screeningCount Int      @default(0)
+  resumeCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+  @@unique([userId, dateKey])
+  @@index([dateKey])
+}
+
+model JobPosting {
   id          String   @id @default(cuid())
   title       String
   rawText     String // original pasted/uploaded job description
@@ -27,12 +49,15 @@ model User {\n  id           String   @id @default(cuid())\n  name         Strin
 model ScreeningRun {
   id           String   @id @default(cuid())
   jobPostingId String
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobPosting   JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   status       String   @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED
   createdAt    DateTime @default(now())
   completedAt  DateTime?
 
   candidates   Candidate[]
+  @@index([userId, createdAt])
 }
 
 model Candidate {
