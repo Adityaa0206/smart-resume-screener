@@ -1,12 +1,15 @@
 import { Request, Response, NextFunction } from "express";
 import { prisma } from "../config/database";
+import { getUserId } from "../middleware/auth";
 
 export async function getDashboard(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
+    const userId = getUserId(req);
+    const ownedCandidate = { screeningRun: { userId } };
     const [
       totalCandidates,
       shortlisted,
@@ -15,33 +18,29 @@ export async function getDashboard(
       scoreAggregate,
       recentCandidates
     ] = await Promise.all([
-      prisma.candidate.count(),
+      prisma.candidate.count({ where: ownedCandidate }),
 
       prisma.screeningResult.count({
-        where: {
-          decision: "SHORTLIST"
-        }
+        where: { decision: "SHORTLIST", candidate: ownedCandidate }
       }),
 
       prisma.screeningResult.count({
-        where: {
-          decision: "REVIEW"
-        }
+        where: { decision: "REVIEW", candidate: ownedCandidate }
       }),
 
       prisma.screeningResult.count({
-        where: {
-          decision: "REJECT"
-        }
+        where: { decision: "REJECT", candidate: ownedCandidate }
       }),
 
       prisma.screeningResult.aggregate({
+        where: { candidate: ownedCandidate },
         _avg: {
           overallScore: true
         }
       }),
 
       prisma.candidate.findMany({
+        where: ownedCandidate,
         orderBy: {
           createdAt: "desc"
         },
