@@ -10,7 +10,8 @@ const upload = multer({
   limits: { fileSize: config.maxUploadFileSizeMb * 1024 * 1024, files: config.maxResumesPerRequest },
   fileFilter: (_req, file, callback) => {
     const isPdf = file.mimetype === "application/pdf" || file.originalname.toLowerCase().endsWith(".pdf");
-    callback(isPdf ? null : new Error("Only PDF resumes are accepted."), isPdf);
+    if (isPdf) callback(null, true);
+    else callback(new Error("Only PDF resumes are accepted."));
   }
 });
 router.post("/", screeningRateLimit, upload.array("resumes", config.maxResumesPerRequest), screenCandidates);
