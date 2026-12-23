@@ -39,7 +39,13 @@ export async function register(req: Request, res: Response, next: NextFunction):
     }
     const user = await prisma.user.create({ data: { name, email, passwordHash: await hashPassword(password) } });
     res.status(201).json({ success: true, token: createSessionToken(user.id), user: { id: user.id, name: user.name, email: user.email } });
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      res.status(409).json({ error: { message: "An account with this email already exists.", code: "EMAIL_EXISTS" } });
+      return;
+    }
+    next(error);
+  }
 }
 
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
