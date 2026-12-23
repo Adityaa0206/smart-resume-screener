@@ -121,5 +121,27 @@ describe("authentication and account isolation", () => {
       .get("/api/candidates")
       .set("Authorization", "Bearer invalid.token");
     expect(malformedToken.status).toBe(401);
+
+    const invalidPdf = await request(app)
+      .post("/api/screen")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .field("jobDescription", "A sufficiently long job description for the upload validation test.")
+      .attach("resumes", Buffer.from("not a real PDF"), {
+        filename: "fake.pdf",
+        contentType: "application/pdf"
+      });
+    expect(invalidPdf.status).toBe(400);
+    expect(invalidPdf.body.error.code).toBe("INVALID_PDF");
+
+    const invalidFileType = await request(app)
+      .post("/api/screen")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .field("jobDescription", "A sufficiently long job description for the upload validation test.")
+      .attach("resumes", Buffer.from("plain text"), {
+        filename: "resume.txt",
+        contentType: "text/plain"
+      });
+    expect(invalidFileType.status).toBe(400);
+    expect(invalidFileType.body.error.code).toBe("INVALID_FILE_TYPE");
   });
 });
