@@ -54,7 +54,9 @@ interface ScreeningResponse {
   };
 }
 
-type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number } };\n\nconst MAX_FILE_SIZE = 8 * 1024 * 1024;
+type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number } };
+
+const MAX_FILE_SIZE = 8 * 1024 * 1024;
 
 export function ScreenCandidatesPage() {
   const navigate = useNavigate();
