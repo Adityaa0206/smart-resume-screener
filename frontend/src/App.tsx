@@ -5,7 +5,7 @@ import { DashboardPage } from "./pages/Dashboard";
 import { ScreenCandidatesPage } from "./pages/ScreenCandidates";
 import { CandidatesPage } from "./pages/Candidates";
 import { CandidateDetailPage } from "./pages/CandidateDetail";
-
+//aditya - watermarked
 export default function App() {
   return (
     <AuthGate>
