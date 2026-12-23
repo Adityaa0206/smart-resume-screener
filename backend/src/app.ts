@@ -25,7 +25,7 @@ export function createApp(): Express {
       }
       callback(new Error("Origin is not allowed by CORS."));
     },
-    credentials: true
+    credentials: false
   }));
   app.use(express.json({ limit: "1mb" }));
 
