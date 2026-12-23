@@ -74,6 +74,19 @@ export function ScreenCandidatesPage() {
   const [screeningResult, setScreeningResult] =
     useState<ScreeningResponse | null>(null);
 
+  const [usage, setUsage] = useState<UsageResponse | null>(null);
+
+  async function loadUsage() {
+    try {
+      const response = await apiFetch("/api/usage");
+      if (response.ok) setUsage(await response.json() as UsageResponse);
+    } catch {
+      // The backend enforces quotas even if the informational display is unavailable.
+    }
+  }
+
+  useEffect(() => { void loadUsage(); }, []);
+
   const jdReady = jobDescription.trim().length >= 30 || jdFile !== null;
   const canStart = jdReady && resumes.length > 0;
 
@@ -249,6 +262,7 @@ export function ScreenCandidatesPage() {
 
       setScreeningResult(data as ScreeningResponse);
       setStarted(true);
+      void loadUsage();
     } catch (err) {
       setError(
         err instanceof Error
