@@ -7,13 +7,13 @@ An AI-powered resume screening application that extracts candidate information, 
 - **Frontend:** https://smart-resume-screener-pearl-kappa.vercel.app/
 - **Backend health:** https://smart-resume-screener-api-59vl.onrender.com/api/health
 
-The demo is access-password protected. Use the access password configured by the project owner; it is not published in this repository.
+Create an account or sign in to access your private recruiter workspace. Each account has isolated screening history and candidate records.
 
 > **Demo notice:** This is a portfolio project, not a production hiring or applicant-tracking system. Screening scores are decision-support signals and should always be reviewed by a human. Use synthetic/sample resumes only.
 
 ## Features
 
-- Password-protected recruiter workspace.
+- Email/password sign-up and login with hashed passwords and signed sessions.\n- Account-isolated candidate history and dashboards.\n- Per-IP authentication and screening rate limits.\n- Per-account and app-wide daily screening quotas.
 - Job description and PDF resume upload.
 - AI-assisted job requirement extraction with Google Gemini.
 - Resume information extraction and semantic requirement matching.
@@ -26,7 +26,7 @@ The demo is access-password protected. Use the access password configured by the
 
 ## Example screening flow
 
-1. Sign in to the recruiter workspace.
+1. Create an account or sign in to your private workspace.
 2. Enter a job description.
 3. Upload one or more PDF resumes.
 4. Run screening.
@@ -169,7 +169,7 @@ Open the Vite URL shown in the terminal (typically `http://localhost:5173`).
 | `MAX_RESUMES_PER_REQUEST` | Maximum resumes accepted per screening request |
 | `FRONTEND_URL` | Exact frontend origin allowed by CORS |
 | `APP_ACCESS_PASSWORD` | Shared demo sign-in password |
-| `SESSION_SECRET` | Secret used to sign application sessions |
+| `SESSION_SECRET` | Random secret (at least 32 characters) used to sign sessions |\n| `MAX_SCREENINGS_PER_DAY` / `MAX_RESUMES_PER_DAY` | Per-account daily usage caps |\n| `MAX_GLOBAL_SCREENINGS_PER_DAY` / `MAX_GLOBAL_RESUMES_PER_DAY` | Shared daily cap protecting the Gemini API quota |
 
 ### Frontend
 
