@@ -14,6 +14,36 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  passwordHash    String
+  createdAt       DateTime @default(now())
+  screeningRuns   ScreeningRun[]
+  screeningUsages ScreeningUsage[]
+}
+
+model ScreeningUsage {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey        String
+  screeningCount Int      @default(0)
+  resumeCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+  @@unique([userId, dateKey])
+  @@index([dateKey])
+}
+
+model AppUsage {
+  id             String   @id @default(cuid())
+  dateKey        String   @unique
+  screeningCount Int      @default(0)
+  resumeCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+}
+
 model JobPosting {
   id          String   @id @default(cuid())
   title       String
@@ -27,12 +57,15 @@ model JobPosting {
 model ScreeningRun {
   id           String   @id @default(cuid())
   jobPostingId String
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobPosting   JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   status       String   @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED
   createdAt    DateTime @default(now())
   completedAt  DateTime?
 
   candidates   Candidate[]
+  @@index([userId, createdAt])
 }
 
 model Candidate {

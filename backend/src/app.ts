@@ -6,11 +6,13 @@ import { candidateRouter } from "./routes/candidate.route";
 import { errorHandler } from "./middleware/errorHandler";
 import { dashboardRouter } from "./routes/dashboard.route";
 import { authRouter } from "./routes/auth.route";
+import { usageRouter } from "./routes/usage.route";
 import { requireAuth } from "./middleware/auth";
 import { config } from "./config";
 
 export function createApp(): Express {
   const app = express();
+  app.set("trust proxy", 1);
   const allowedOrigins = new Set([
     config.frontendUrl,
     "http://localhost:5173",
@@ -34,6 +36,7 @@ export function createApp(): Express {
   app.use("/api/screen", requireAuth, screeningRouter);
   app.use("/api/candidates", requireAuth, candidateRouter);
   app.use("/api/dashboard", requireAuth, dashboardRouter);
+  app.use("/api/usage", requireAuth, usageRouter);
 
   app.use((req: Request, res: Response) => {
     res.status(404).json({

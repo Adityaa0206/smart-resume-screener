@@ -6,7 +6,7 @@ The live application is deployed as three services:
 - **Backend:** [Render API health check](https://smart-resume-screener-api-59vl.onrender.com/api/health).
 - **Database:** PostgreSQL on Neon.
 
-The demo is access-password protected. The password is configured privately in Render and is intentionally not documented here.
+Users create an account or sign in with an email and password. Each account has isolated candidate history and dashboard data.
 
 ## 1. Create the PostgreSQL database
 
@@ -28,8 +28,13 @@ Do not commit either URL.
 | `DATABASE_URL` | Pooled PostgreSQL URL |
 | `DIRECT_URL` | Direct PostgreSQL URL |
 | `FRONTEND_URL` | Exact Vercel production origin, without trailing slash |
-| `APP_ACCESS_PASSWORD` | Long, unique demo password |
 | `SESSION_SECRET` | Separate random secret (at least 32 characters) |
+| `MAX_SCREENINGS_PER_DAY` | Per-account screening runs per UTC day (default 3) |
+| `MAX_RESUMES_PER_DAY` | Per-account resumes per UTC day (default 5) |
+| `MAX_GLOBAL_SCREENINGS_PER_DAY` | Shared app-wide screening runs per UTC day (default 6) |
+| `MAX_GLOBAL_RESUMES_PER_DAY` | Shared app-wide resumes per UTC day (default 6) |
+| `MAX_UPLOAD_FILE_SIZE_MB` | Per-PDF upload limit (default 5) |
+| `MAX_RESUMES_PER_REQUEST` | Per-request PDF count (default 5) |
 | `GEMINI_API_KEY` | Gemini API key |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 
@@ -53,13 +58,15 @@ The `frontend/vercel.json` file supplies the SPA rewrite required by React Route
 
 1. Set Render's `FRONTEND_URL` to `https://smart-resume-screener-pearl-kappa.vercel.app` (no trailing slash).
 2. Redeploy the Render service so the CORS allowlist includes the Vercel domain.
-3. Open the [live frontend](https://smart-resume-screener-pearl-kappa.vercel.app/) and sign in using the privately configured `APP_ACCESS_PASSWORD`.
+3. Open the [live frontend](https://smart-resume-screener-pearl-kappa.vercel.app/), create an account, and verify that the new account starts with an empty private dashboard.
 
 If the Vercel production domain changes, update `FRONTEND_URL` on Render.
 
 ## 5. Smoke-test before sharing
 
-- Sign-in succeeds with the configured access password.
+- Sign-up creates an account and login succeeds with its credentials.
+- Sign out returns the visitor to the authentication screen.
+- A second account cannot view the first account’s candidate records or dashboard.
 - Dashboard loads without a network error.
 - A sample PDF resume can be uploaded.
 - Screening returns ranked candidates and indicates **AI powered** when Gemini is working.
@@ -70,7 +77,7 @@ If the UI reports demo/fallback mode, inspect Render logs for Gemini API errors.
 
 ## Privacy and demo limitations
 
-This is a portfolio demonstration, not a production HR system. The database stores extracted resume text and candidate contact details so screening history and candidate details can be shown. Use synthetic/sample resumes only; do not upload real applicants' or confidential personal data. Anyone with the shared demo password can access the same workspace and its saved screening data. Rotate the password if it is shared too widely.
+This is a portfolio demonstration, not a production HR system. The database stores extracted resume text and candidate contact details so screening history and candidate details can be shown. Use synthetic/sample resumes only; do not upload real applicants' or confidential personal data. Each account has isolated records. The migration leaves legacy screening runs unassigned; they are not exposed to newly created accounts. The application also applies IP-based login and screening rate limits, per-account daily quotas, and shared daily quotas to protect the Gemini API key. These controls are defense-in-depth, not a substitute for monitoring actual Gemini usage and model quotas.
 
 The free Render web service may sleep when idle, so the first request after inactivity can take longer. A free service is suitable for a portfolio demo, not an uptime commitment.
 

@@ -1,4 +1,4 @@
-import { ChangeEvent, DragEvent, useMemo, useState } from "react";
+import { ChangeEvent, DragEvent, useEffect, useMemo, useState } from "react";
 import {
   FileText,
   Upload,
@@ -54,7 +54,9 @@ interface ScreeningResponse {
   };
 }
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number }; shared: { screeningsRemaining: number; resumesRemaining: number; screeningLimit: number; resumeLimit: number } };
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export function ScreenCandidatesPage() {
   const navigate = useNavigate();
@@ -71,6 +73,19 @@ export function ScreenCandidatesPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [screeningResult, setScreeningResult] =
     useState<ScreeningResponse | null>(null);
+
+  const [usage, setUsage] = useState<UsageResponse | null>(null);
+
+  async function loadUsage() {
+    try {
+      const response = await apiFetch("/api/usage");
+      if (response.ok) setUsage(await response.json() as UsageResponse);
+    } catch {
+      // The backend enforces quotas even if the informational display is unavailable.
+    }
+  }
+
+  useEffect(() => { void loadUsage(); }, []);
 
   const jdReady = jobDescription.trim().length >= 30 || jdFile !== null;
   const canStart = jdReady && resumes.length > 0;
@@ -94,7 +109,7 @@ export function ScreenCandidatesPage() {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("Job description file must be smaller than 8 MB.");
+      setError("Job description file must be smaller than 5 MB.");
       return;
     }
 
@@ -119,7 +134,7 @@ export function ScreenCandidatesPage() {
       }
 
       if (file.size > MAX_FILE_SIZE) {
-        setError(`${file.name} is larger than 8 MB.`);
+        setError(`${file.name} is larger than 5 MB.`);
         continue;
       }
 
@@ -145,7 +160,11 @@ export function ScreenCandidatesPage() {
       }
     }
 
-    setResumes((current) => [...current, ...validFiles]);
+    const remainingSlots = Math.max(0, 5 - resumes.length);
+    if (validFiles.length > remainingSlots) {
+      setError("You can upload up to 5 resumes per screening.");
+    }
+    setResumes((current) => [...current, ...validFiles.slice(0, remainingSlots)]);
   }
 
   function handleResumeInput(event: ChangeEvent<HTMLInputElement>) {
@@ -247,12 +266,14 @@ export function ScreenCandidatesPage() {
 
       setScreeningResult(data as ScreeningResponse);
       setStarted(true);
+      void loadUsage();
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : "Unable to connect to the screening backend."
       );
+      void loadUsage();
     } finally {
       setIsSubmitting(false);
     }
@@ -435,6 +456,23 @@ export function ScreenCandidatesPage() {
         title="Run a new screening"
         description="Add a job description and resumes to rank candidates against the role requirements."
       />
+
+      {usage && (
+        <Card className="border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-ink">Your daily allowance</p>
+              <p className="mt-1 text-xs text-ink-muted">Resets at 00:00 UTC. Limits help keep the shared AI service available.</p>
+            </div>
+            <div className="flex flex-wrap gap-5 text-sm">
+              <div><p className="text-xs text-ink-muted">Your screenings left</p><p className="font-semibold text-ink">{usage.screenings.remaining}/{usage.screenings.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Your resumes left</p><p className="font-semibold text-ink">{usage.resumes.remaining}/{usage.resumes.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Shared demo screenings left</p><p className="font-semibold text-ink">{usage.shared.screeningsRemaining}/{usage.shared.screeningLimit}</p></div>
+              <div><p className="text-xs text-ink-muted">Shared demo resumes left</p><p className="font-semibold text-ink">{usage.shared.resumesRemaining}/{usage.shared.resumeLimit}</p></div>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {error && (
         <Card className="border-red-200 bg-red-50 p-4">

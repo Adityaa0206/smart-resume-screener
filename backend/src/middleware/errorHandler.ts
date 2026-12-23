@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { ZodError } from "zod";
 import { logger } from "../utils/logger";
 import { TextExtractionError } from "../services/pdfExtraction.service";
@@ -49,6 +50,28 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     statusCode = 502;
     code = "LLM_SERVICE_ERROR";
     message = "The AI extraction/matching service failed and no fallback was available.";
+  } else if (err instanceof multer.MulterError) {
+    statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    code = err.code;
+    message = err.code === "LIMIT_FILE_SIZE"
+      ? "An uploaded file exceeds the 5 MB size limit."
+      : "The uploaded files do not meet the upload limits.";
+  } else if (err instanceof Error && err.message === "Only PDF resumes are accepted.") {
+    statusCode = 400;
+    code = "INVALID_FILE_TYPE";
+    message = err.message;
+  } else if (err instanceof Error && err.message === "Origin is not allowed by CORS.") {
+    statusCode = 403;
+    code = "CORS_ORIGIN_DENIED";
+    message = err.message;
+  } else if (err instanceof Error && "type" in err && err.type === "entity.too.large") {
+    statusCode = 413;
+    code = "REQUEST_TOO_LARGE";
+    message = "The request body exceeds the 1 MB limit.";
+  } else if (err instanceof SyntaxError && "body" in err) {
+    statusCode = 400;
+    code = "INVALID_JSON";
+    message = "The request body contains invalid JSON.";
   } else if (err instanceof Error) {
     message = err.message;
   }
