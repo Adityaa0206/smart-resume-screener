@@ -2,6 +2,7 @@ import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:cry
 import { promisify } from "node:util";
 import { Request, Response, NextFunction } from "express";
 import { prisma } from "../config/database";
+import { config } from "../config";
 import { createSessionToken, readSession } from "../middleware/auth";
 
 const scrypt = promisify(scryptCallback);
@@ -23,6 +24,7 @@ async function verifyPassword(password: string, stored: string): Promise<boolean
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    if (!config.sessionSecret || config.sessionSecret.length < 32) { res.status(503).json({ error: { message: "Authentication is not configured. Please contact the administrator.", code: "AUTH_NOT_CONFIGURED" } }); return; }
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
