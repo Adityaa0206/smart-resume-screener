@@ -43,12 +43,31 @@ export async function screenCandidates(
 
     const userId = getUserId(req);
     const dateKey = new Date().toISOString().slice(0, 10);
+
+    await prisma.appUsage.upsert({
+      where: { dateKey },
+      update: {},
+      create: { dateKey }
+    });
+    const globalReservation = await prisma.appUsage.updateMany({
+      where: {
+        dateKey,
+        screeningCount: { lt: config.maxGlobalScreeningsPerDay },
+        resumeCount: { lte: config.maxGlobalResumesPerDay - files.length }
+      },
+      data: { screeningCount: { increment: 1 }, resumeCount: { increment: files.length } }
+    });
+    if (globalReservation.count === 0) {
+      res.status(429).json({ error: { message: "The shared daily demo allowance has been reached. Please try again after the daily reset.", code: "GLOBAL_DAILY_QUOTA_EXCEEDED" } });
+      return;
+    }
+
     await prisma.screeningUsage.upsert({
       where: { userId_dateKey: { userId, dateKey } },
       update: {},
       create: { userId, dateKey }
     });
-    const reservation = await prisma.screeningUsage.updateMany({
+    const userReservation = await prisma.screeningUsage.updateMany({
       where: {
         userId,
         dateKey,
@@ -57,9 +76,13 @@ export async function screenCandidates(
       },
       data: { screeningCount: { increment: 1 }, resumeCount: { increment: files.length } }
     });
-    if (reservation.count === 0) {
+    if (userReservation.count === 0) {
+      await prisma.appUsage.update({
+        where: { dateKey },
+        data: { screeningCount: { decrement: 1 }, resumeCount: { decrement: files.length } }
+      });
       const usage = await prisma.screeningUsage.findUnique({ where: { userId_dateKey: { userId, dateKey } } });
-      res.status(429).json({ error: { message: `Daily limit reached. Your allowance is ${config.maxScreeningsPerDay} screenings and ${config.maxResumesPerDay} resumes per day. Used today: ${usage?.screeningCount ?? 0} screenings and ${usage?.resumeCount ?? 0} resumes.`, code: "DAILY_QUOTA_EXCEEDED" } });
+      res.status(429).json({ error: { message: `Daily account limit reached. Your allowance is ${config.maxScreeningsPerDay} screenings and ${config.maxResumesPerDay} resumes per day. Used today: ${usage?.screeningCount ?? 0} screenings and ${usage?.resumeCount ?? 0} resumes.`, code: "DAILY_QUOTA_EXCEEDED" } });
       return;
     }
 
