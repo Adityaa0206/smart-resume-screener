@@ -53,7 +53,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   } catch (error) { next(error); }
 }
 
-export async function session(req: Request, res: Response): Promise<void> {
+export async function session(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
   const token = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : null;
   const current = readSession(token);
   if (!current) {
@@ -66,6 +67,7 @@ export async function session(req: Request, res: Response): Promise<void> {
     return;
   }
   res.status(200).json({ authenticated: true, user });
+  } catch (error) { next(error); }
 }
 
 export function logout(_req: Request, res: Response): void {
