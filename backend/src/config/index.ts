@@ -18,7 +18,7 @@ export const config = {
   maxResumesPerDay: envInt("MAX_RESUMES_PER_DAY", 5),
   maxGlobalScreeningsPerDay: envInt("MAX_GLOBAL_SCREENINGS_PER_DAY", 6),
   maxGlobalResumesPerDay: envInt("MAX_GLOBAL_RESUMES_PER_DAY", 6),
-  frontendUrl: process.env.FRONTEND_URL?.trim().replace(/\\/+$/, "") || "",
+  frontendUrl: process.env.FRONTEND_URL?.trim().replace(/\/+$/, "") || "",
   sessionSecret: process.env.SESSION_SECRET?.trim() || null
 };
 
