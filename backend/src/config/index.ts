@@ -13,9 +13,10 @@ export const config = {
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || null,
   geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   maxUploadFileSizeMb: envInt("MAX_UPLOAD_FILE_SIZE_MB", 8),
-  maxResumesPerRequest: envInt("MAX_RESUMES_PER_REQUEST", 20),
+  maxResumesPerRequest: envInt("MAX_RESUMES_PER_REQUEST", 10),
+  maxScreeningsPerDay: envInt("MAX_SCREENINGS_PER_DAY", 10),
+  maxResumesPerDay: envInt("MAX_RESUMES_PER_DAY", 30),
   frontendUrl: process.env.FRONTEND_URL?.trim() || "",
-  appAccessPassword: process.env.APP_ACCESS_PASSWORD || null,
   sessionSecret: process.env.SESSION_SECRET || null
 };
 
