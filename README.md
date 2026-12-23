@@ -13,7 +13,10 @@ Create an account or sign in to access your private recruiter workspace. Each ac
 
 ## Features
 
-- Email/password sign-up and login with hashed passwords and signed sessions.\n- Account-isolated candidate history and dashboards.\n- Per-IP authentication and screening rate limits.\n- Per-account and app-wide daily screening quotas.
+- Email/password sign-up and login with hashed passwords and signed sessions.
+- Account-isolated candidate history and dashboards.
+- Per-IP authentication and screening rate limits.
+- Per-account and app-wide daily screening quotas.
 - Job description and PDF resume upload.
 - AI-assisted job requirement extraction with Google Gemini.
 - Resume information extraction and semantic requirement matching.
@@ -106,11 +109,14 @@ DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
 DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
-MAX_UPLOAD_FILE_SIZE_MB=8
-MAX_RESUMES_PER_REQUEST=20
+MAX_UPLOAD_FILE_SIZE_MB=5
+MAX_RESUMES_PER_REQUEST=5
+MAX_SCREENINGS_PER_DAY=3
+MAX_RESUMES_PER_DAY=5
+MAX_GLOBAL_SCREENINGS_PER_DAY=6
+MAX_GLOBAL_RESUMES_PER_DAY=6
 FRONTEND_URL=http://localhost:5173
-APP_ACCESS_PASSWORD=choose_a_local_demo_password
-SESSION_SECRET=use_a_long_random_secret
+SESSION_SECRET=use_a_random_secret_at_least_32_characters_long
 ```
 
 Use your provider's pooled URL for `DATABASE_URL` and direct URL for `DIRECT_URL` when required by your PostgreSQL provider. Never commit `.env`, API keys, passwords, or database connection strings.
@@ -168,8 +174,9 @@ Open the Vite URL shown in the terminal (typically `http://localhost:5173`).
 | `MAX_UPLOAD_FILE_SIZE_MB` | Maximum upload size per file |
 | `MAX_RESUMES_PER_REQUEST` | Maximum resumes accepted per screening request |
 | `FRONTEND_URL` | Exact frontend origin allowed by CORS |
-| `APP_ACCESS_PASSWORD` | Shared demo sign-in password |
-| `SESSION_SECRET` | Random secret (at least 32 characters) used to sign sessions |\n| `MAX_SCREENINGS_PER_DAY` / `MAX_RESUMES_PER_DAY` | Per-account daily usage caps |\n| `MAX_GLOBAL_SCREENINGS_PER_DAY` / `MAX_GLOBAL_RESUMES_PER_DAY` | Shared daily cap protecting the Gemini API quota |
+| `SESSION_SECRET` | Random secret (at least 32 characters) used to sign sessions |
+| `MAX_SCREENINGS_PER_DAY` / `MAX_RESUMES_PER_DAY` | Per-account daily usage caps |
+| `MAX_GLOBAL_SCREENINGS_PER_DAY` / `MAX_GLOBAL_RESUMES_PER_DAY` | Shared daily cap protecting the Gemini API quota |
 
 ### Frontend
 
