@@ -273,6 +273,7 @@ export function ScreenCandidatesPage() {
           ? err.message
           : "Unable to connect to the screening backend."
       );
+      void loadUsage();
     } finally {
       setIsSubmitting(false);
     }
@@ -466,6 +467,7 @@ export function ScreenCandidatesPage() {
             <div className="flex flex-wrap gap-5 text-sm">
               <div><p className="text-xs text-ink-muted">Your screenings left</p><p className="font-semibold text-ink">{usage.screenings.remaining}/{usage.screenings.limit}</p></div>
               <div><p className="text-xs text-ink-muted">Your resumes left</p><p className="font-semibold text-ink">{usage.resumes.remaining}/{usage.resumes.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Shared demo screenings left</p><p className="font-semibold text-ink">{usage.shared.screeningsRemaining}/{usage.shared.screeningLimit}</p></div>
               <div><p className="text-xs text-ink-muted">Shared demo resumes left</p><p className="font-semibold text-ink">{usage.shared.resumesRemaining}/{usage.shared.resumeLimit}</p></div>
             </div>
           </div>
