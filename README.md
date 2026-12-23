@@ -107,7 +107,7 @@ The system:
 - Express
 - TypeScript
 - Prisma
-- SQLite
+- PostgreSQL
 - Zod
 - Multer
 
