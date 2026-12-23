@@ -44,6 +44,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    if (!config.sessionSecret || config.sessionSecret.length < 32) { res.status(503).json({ error: { message: "Authentication is not configured. Please contact the administrator.", code: "AUTH_NOT_CONFIGURED" } }); return; }
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     const user = await prisma.user.findUnique({ where: { email } });
