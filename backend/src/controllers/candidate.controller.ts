@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { prisma } from "../config/database";
+import { getUserId } from "../middleware/auth";
 
 function parseJson<T>(value: string, fallback: T): T {
   try {
@@ -10,12 +11,14 @@ function parseJson<T>(value: string, fallback: T): T {
 }
 
 export async function getCandidates(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
+    const userId = getUserId(req);
     const candidates = await prisma.candidate.findMany({
+      where: { screeningRun: { userId } },
       orderBy: {
         createdAt: "desc"
       },
@@ -85,11 +88,10 @@ export async function getCandidateById(
 ): Promise<void> {
   try {
     const { id } = req.params;
+    const userId = getUserId(req);
 
-    const candidate = await prisma.candidate.findUnique({
-      where: {
-        id
-      },
+    const candidate = await prisma.candidate.findFirst({
+      where: { id, screeningRun: { userId } },
       include: {
         resume: true,
         screeningResult: {
