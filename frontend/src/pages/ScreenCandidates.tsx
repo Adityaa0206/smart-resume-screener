@@ -1,4 +1,4 @@
-import { ChangeEvent, DragEvent, useMemo, useState } from "react";
+import { ChangeEvent, DragEvent, useEffect, useMemo, useState } from "react";
 import {
   FileText,
   Upload,
@@ -54,7 +54,7 @@ interface ScreeningResponse {
   };
 }
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number } };\n\nconst MAX_FILE_SIZE = 8 * 1024 * 1024;
 
 export function ScreenCandidatesPage() {
   const navigate = useNavigate();
@@ -435,6 +435,21 @@ export function ScreenCandidatesPage() {
         title="Run a new screening"
         description="Add a job description and resumes to rank candidates against the role requirements."
       />
+
+      {usage && (
+        <Card className="border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-ink">Your daily allowance</p>
+              <p className="mt-1 text-xs text-ink-muted">Resets at 00:00 UTC. Limits help keep the shared AI service available.</p>
+            </div>
+            <div className="flex gap-5 text-sm">
+              <div><p className="text-xs text-ink-muted">Screenings left</p><p className="font-semibold text-ink">{usage.screenings.remaining}/{usage.screenings.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Resumes left</p><p className="font-semibold text-ink">{usage.resumes.remaining}/{usage.resumes.limit}</p></div>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {error && (
         <Card className="border-red-200 bg-red-50 p-4">
