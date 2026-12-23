@@ -463,9 +463,10 @@ export function ScreenCandidatesPage() {
               <p className="text-sm font-semibold text-ink">Your daily allowance</p>
               <p className="mt-1 text-xs text-ink-muted">Resets at 00:00 UTC. Limits help keep the shared AI service available.</p>
             </div>
-            <div className="flex gap-5 text-sm">
-              <div><p className="text-xs text-ink-muted">Screenings left</p><p className="font-semibold text-ink">{usage.screenings.remaining}/{usage.screenings.limit}</p></div>
-              <div><p className="text-xs text-ink-muted">Resumes left</p><p className="font-semibold text-ink">{usage.resumes.remaining}/{usage.resumes.limit}</p></div>
+            <div className="flex flex-wrap gap-5 text-sm">
+              <div><p className="text-xs text-ink-muted">Your screenings left</p><p className="font-semibold text-ink">{usage.screenings.remaining}/{usage.screenings.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Your resumes left</p><p className="font-semibold text-ink">{usage.resumes.remaining}/{usage.resumes.limit}</p></div>
+              <div><p className="text-xs text-ink-muted">Shared demo resumes left</p><p className="font-semibold text-ink">{usage.shared.resumesRemaining}/{usage.shared.resumeLimit}</p></div>
             </div>
           </div>
         </Card>
