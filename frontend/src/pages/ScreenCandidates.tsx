@@ -56,7 +56,7 @@ interface ScreeningResponse {
 
 type UsageResponse = { screenings: { used: number; limit: number; remaining: number }; resumes: { used: number; limit: number; remaining: number } };
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export function ScreenCandidatesPage() {
   const navigate = useNavigate();
@@ -109,7 +109,7 @@ export function ScreenCandidatesPage() {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("Job description file must be smaller than 8 MB.");
+      setError("Job description file must be smaller than 5 MB.");
       return;
     }
 
@@ -134,7 +134,7 @@ export function ScreenCandidatesPage() {
       }
 
       if (file.size > MAX_FILE_SIZE) {
-        setError(`${file.name} is larger than 8 MB.`);
+        setError(`${file.name} is larger than 5 MB.`);
         continue;
       }
 
@@ -160,7 +160,11 @@ export function ScreenCandidatesPage() {
       }
     }
 
-    setResumes((current) => [...current, ...validFiles]);
+    const remainingSlots = Math.max(0, 5 - resumes.length);
+    if (validFiles.length > remainingSlots) {
+      setError("You can upload up to 5 resumes per screening.");
+    }
+    setResumes((current) => [...current, ...validFiles.slice(0, remainingSlots)]);
   }
 
   function handleResumeInput(event: ChangeEvent<HTMLInputElement>) {
