@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, FileSearch, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../lib/api";
 
 import { PageHeader } from "../components/ui/PageHeader";
 import { StatCard } from "../components/ui/StatCard";
@@ -8,8 +9,6 @@ import { Card, CardBody, CardHeader, CardTitle } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import type { BadgeTone } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-
-const API_BASE_URL = "http://localhost:4000";
 
 const GETTING_STARTED_STEPS = [
   {
@@ -158,8 +157,8 @@ export function DashboardPage() {
 
     try {
       const [dashboardResponse, candidatesResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/dashboard`),
-        fetch(`${API_BASE_URL}/api/candidates`)
+        apiFetch("/api/dashboard"),
+        apiFetch("/api/candidates")
       ]);
 
       const dashboardData =

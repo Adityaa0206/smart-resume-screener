@@ -1,23 +1,17 @@
 // Smart Resume Screener - Prisma schema
 //
-// Kept intentionally simple (SQLite, no over-normalization) per project
-// guidelines. Structured/derived data (extraction results, match details,
-// score breakdowns) is stored as JSON strings in SQLite text columns rather
-// than being split into many extra tables, since it is always read/written
-// as a whole unit by the application and never queried piecemeal.
+// PostgreSQL is used for hosted deployments. Structured extraction and score
+// details remain JSON strings so the application can read/write them as units.
 //
-// NOTE: This schema is defined in Phase 1 to establish the data model, but
-// the application does not yet read/write to the database in Phase 1 -
-// persistence wiring (JobPosting/Candidate/ScreeningResult CRUD) is Phase 2
-// scope per the master build plan.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model JobPosting {

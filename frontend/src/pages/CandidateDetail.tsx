@@ -15,6 +15,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
+import { apiFetch } from "../lib/api";
 
 type Decision = "SHORTLIST" | "REVIEW" | "REJECT";
 
@@ -215,8 +216,8 @@ export function CandidateDetailPage() {
         setIsLoading(true);
         setError("");
 
-        const response = await fetch(
-          `http://localhost:4000/api/candidates/${id}`
+        const response = await apiFetch(
+          `/api/candidates/${id}`
         );
 
         const data = (await response.json()) as CandidateResponse & {
