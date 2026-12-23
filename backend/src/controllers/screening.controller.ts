@@ -14,6 +14,12 @@ export async function screenCandidates(
   res: Response,
   next: NextFunction
 ): Promise<void> {
+  let reservedUserId: string | null = null;
+  let reservationDateKey: string | null = null;
+  let reservedResumeCount = 0;
+  let globalQuotaReserved = false;
+  let userQuotaReserved = false;
+
   try {
     const { jobDescription } = req.body as {
       jobDescription?: string;
@@ -41,8 +47,24 @@ export async function screenCandidates(
       return;
     }
 
+    const invalidPdf = files.find((file) =>
+      !file.buffer.subarray(0, 1024).toString("latin1").includes("%PDF-")
+    );
+    if (invalidPdf) {
+      res.status(400).json({
+        error: {
+          message: `${invalidPdf.originalname} is not a valid PDF file.`,
+          code: "INVALID_PDF"
+        }
+      });
+      return;
+    }
+
     const userId = getUserId(req);
+    reservedUserId = userId;
     const dateKey = new Date().toISOString().slice(0, 10);
+    reservationDateKey = dateKey;
+    reservedResumeCount = files.length;
 
     await prisma.appUsage.upsert({
       where: { dateKey },
@@ -61,6 +83,7 @@ export async function screenCandidates(
       res.status(429).json({ error: { message: "The shared daily demo allowance has been reached. Please try again after the daily reset.", code: "GLOBAL_DAILY_QUOTA_EXCEEDED" } });
       return;
     }
+    globalQuotaReserved = true;
 
     await prisma.screeningUsage.upsert({
       where: { userId_dateKey: { userId, dateKey } },
@@ -81,10 +104,12 @@ export async function screenCandidates(
         where: { dateKey },
         data: { screeningCount: { decrement: 1 }, resumeCount: { decrement: files.length } }
       });
+      globalQuotaReserved = false;
       const usage = await prisma.screeningUsage.findUnique({ where: { userId_dateKey: { userId, dateKey } } });
       res.status(429).json({ error: { message: `Daily account limit reached. Your allowance is ${config.maxScreeningsPerDay} screenings and ${config.maxResumesPerDay} resumes per day. Used today: ${usage?.screeningCount ?? 0} screenings and ${usage?.resumeCount ?? 0} resumes.`, code: "DAILY_QUOTA_EXCEEDED" } });
       return;
     }
+    userQuotaReserved = true;
 
     // Parse the job description once for the entire screening run.
     const jdResult = await extractJobDescription(jobDescription);
@@ -222,6 +247,42 @@ export async function screenCandidates(
       }
     });
   } catch (error) {
+    const refunds: Promise<unknown>[] = [];
+    if (userQuotaReserved && reservedUserId && reservationDateKey) {
+      refunds.push(prisma.screeningUsage.updateMany({
+        where: {
+          userId: reservedUserId,
+          dateKey: reservationDateKey,
+          screeningCount: { gt: 0 },
+          resumeCount: { gte: reservedResumeCount }
+        },
+        data: {
+          screeningCount: { decrement: 1 },
+          resumeCount: { decrement: reservedResumeCount }
+        }
+      }));
+    }
+    if (globalQuotaReserved && reservationDateKey) {
+      refunds.push(prisma.appUsage.updateMany({
+        where: {
+          dateKey: reservationDateKey,
+          screeningCount: { gt: 0 },
+          resumeCount: { gte: reservedResumeCount }
+        },
+        data: {
+          screeningCount: { decrement: 1 },
+          resumeCount: { decrement: reservedResumeCount }
+        }
+      }));
+    }
+    if (refunds.length > 0) {
+      const refundResults = await Promise.allSettled(refunds);
+      for (const result of refundResults) {
+        if (result.status === "rejected") {
+          console.error("Failed to refund screening quota after an error.", result.reason);
+        }
+      }
+    }
     next(error);
   }
 }
